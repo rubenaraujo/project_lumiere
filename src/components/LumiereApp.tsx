@@ -254,7 +254,7 @@ const LumiereApp = () => {
                   className={`space-y-4 scroll-mt-20 transition-opacity ${isLoading ? "opacity-60" : ""}`}
                 >
                   <div className="flex items-center justify-between gap-4">
-                    <h2 className="text-lg font-sans font-medium uppercase tracking-widest text-muted-foreground">
+                    <h2 className="text-xl font-semibold text-foreground">
                       {t("app.suggestionTitle")}
                     </h2>
                     <Button variant="ghost" size="sm" onClick={goBack}>

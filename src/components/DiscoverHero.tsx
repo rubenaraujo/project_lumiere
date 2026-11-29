@@ -65,7 +65,7 @@ const DiscoverHero = ({ contentType, onPick }: DiscoverHeroProps) => {
 
       {posters.length > 0 && (
         <div className="space-y-3">
-          <h3 className="text-sm font-sans font-medium uppercase tracking-widest text-muted-foreground">
+          <h3 className="text-lg font-semibold text-foreground">
             {t("app.trending")}
           </h3>
           <ul className="grid grid-cols-4 gap-3 sm:grid-cols-4 xl:grid-cols-8">

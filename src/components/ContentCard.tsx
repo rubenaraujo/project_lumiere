@@ -17,6 +17,7 @@ import {
   type ContentItem,
   type ContentType,
   type Genre,
+  type WatchProviderOption,
 } from "@/services/tmdb";
 import { TMDB_LANGUAGE, useI18n } from "@/i18n";
 import { Card, CardContent } from "./ui/card";
@@ -29,6 +30,17 @@ import { buildShareUrl } from "@/lib/persistence";
 import { useWatchlist } from "@/lib/watchlist";
 
 const TrailerDialog = lazy(() => import("./TrailerDialog"));
+
+const MAX_PROVIDERS = 6;
+
+// TMDb lists each reseller bundle ("Paramount+ Amazon Channel") as its own provider.
+function collapseProviders(
+  providers: WatchProviderOption[] | undefined,
+): WatchProviderOption[] {
+  const list = providers ?? [];
+  const direct = list.filter((p) => !/\bchannel\b/i.test(p.provider_name));
+  return (direct.length > 0 ? direct : list).slice(0, MAX_PROVIDERS);
+}
 
 interface ContentCardProps {
   content: ContentItem;
@@ -114,7 +126,12 @@ const ContentCard = ({
           { label: t("card.rent"), providers: watchProviders.rent },
           { label: t("card.buy"), providers: watchProviders.buy },
         ] as const
-      ).filter((group) => group.providers && group.providers.length > 0)
+      )
+        .map(({ label, providers }) => ({
+          label,
+          providers: collapseProviders(providers),
+        }))
+        .filter((group) => group.providers.length > 0)
     : [];
 
   return (
@@ -261,11 +278,11 @@ const ContentCard = ({
                   <div className="space-y-4">
                     {providerGroups.map(({ label, providers }) => (
                       <div key={label} className="space-y-2">
-                        <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                        <span className="text-sm font-medium text-muted-foreground">
                           {label}
                         </span>
                         <ul className="flex flex-wrap gap-2">
-                          {providers?.map((provider) => (
+                          {providers.map((provider) => (
                             <li
                               key={provider.provider_id}
                               className="flex items-center gap-2 rounded-lg border border-border bg-muted/60 py-1.5 pl-1.5 pr-3 text-sm"

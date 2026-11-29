@@ -23,7 +23,7 @@ const SimilarTitles = ({ contentType, id, onPick }: SimilarTitlesProps) => {
 
   return (
     <section className="w-full max-w-5xl space-y-3" aria-labelledby="similar-title">
-      <h3 id="similar-title" className="text-sm font-sans font-medium uppercase tracking-widest text-muted-foreground">
+      <h3 id="similar-title" className="text-lg font-semibold text-foreground">
         {t("card.similar")}
       </h3>
       {/* Horizontal scroller: swipe gestures on the page must not fire inside it. */}
