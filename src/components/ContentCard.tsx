@@ -273,28 +273,28 @@ const ContentCard = ({
                   <h4 className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                     {t("card.whereToWatch")}
                   </h4>
-                  <div className="space-y-3">
+                  <div className="space-y-2">
                     {providerGroups.map(({ label, providers }) => (
-                      <div key={label} className="space-y-1.5">
-                        <span className="text-xs text-muted-foreground">
+                      <div key={label} className="flex items-center gap-3">
+                        <span className="w-20 shrink-0 text-xs text-muted-foreground">
                           {label}
                         </span>
-                        <ul className="flex flex-wrap gap-2">
+                        <ul className="flex flex-wrap items-center gap-1.5">
                           {providers.map((provider) => (
                             <li
                               key={provider.provider_id}
-                              className="flex items-center gap-2 rounded-lg border border-border/80 bg-secondary/40 py-1 pl-1.5 pr-2.5 text-xs font-medium text-foreground/90"
+                              title={provider.provider_name}
+                              className="overflow-hidden rounded-lg border border-border/80 bg-secondary/40 shadow-sm"
                             >
                               <img
                                 src={imageUrl("w92", provider.logo_path)}
-                                alt=""
+                                alt={provider.provider_name}
                                 loading="lazy"
                                 decoding="async"
-                                width={24}
-                                height={24}
-                                className="h-6 w-6 rounded"
+                                width={32}
+                                height={32}
+                                className="h-8 w-8 object-cover"
                               />
-                              {provider.provider_name}
                             </li>
                           ))}
                         </ul>
