@@ -20,7 +20,7 @@ test("opens a trending poster, then goes back with the button and the browser", 
   await page.getByRole("button", { name: "Trending One" }).click();
   await expect(page.getByRole("heading", { name: "Trending One", level: 3 })).toBeVisible();
 
-  await page.getByRole("button", { name: "Voltar" }).click();
+  await page.getByRole("button", { name: "Voltar", exact: true }).click();
   await expect(page.getByRole("heading", { name: /O que vale a pena ver hoje/ })).toBeVisible();
 
   await page.getByRole("button", { name: "Trending Two" }).click();
