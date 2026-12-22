@@ -8,17 +8,36 @@ interface FiltersSheetProps {
   children: ReactNode;
 }
 
-// Mobile bottom sheet. Closes on Escape or backdrop tap, locks page scroll.
+// Mobile bottom sheet. Closes on Escape or backdrop tap, traps focus, locks page scroll.
 const FiltersSheet = ({ open, onClose, children }: FiltersSheetProps) => {
   const { t } = useI18n();
   const closeRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!open) return;
     const previous = document.activeElement as HTMLElement | null;
     closeRef.current?.focus();
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape") {
+        onClose();
+        return;
+      }
+      if (event.key === "Tab" && dialogRef.current) {
+        const focusable = dialogRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        );
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
     };
     document.addEventListener("keydown", onKey);
     const overflow = document.body.style.overflow;
@@ -36,6 +55,7 @@ const FiltersSheet = ({ open, onClose, children }: FiltersSheetProps) => {
     <div className="fixed inset-0 z-50 flex items-end" role="presentation">
       <div className="absolute inset-0 bg-black/70 animate-in fade-in duration-200" onClick={onClose} />
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label={t("filters.title")}

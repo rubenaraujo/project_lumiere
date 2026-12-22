@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithProviders } from "@/test/utils";
 import { getRandomSuggestion, type ContentItem } from "@/services/tmdb";
@@ -11,6 +11,7 @@ vi.mock("@/services/tmdb", async (importOriginal) => {
     ...actual,
     isTmdbConfigured: () => true,
     getGenresForContentType: vi.fn().mockResolvedValue([{ id: 18, name: "Drama" }]),
+    getTrending: vi.fn().mockResolvedValue([]),
     getRandomSuggestion: vi.fn(),
     getContentDetails: vi.fn().mockResolvedValue({
       imdb_id: "tt0001",
@@ -38,7 +39,7 @@ const movie: ContentItem = {
   popularity: 10,
 };
 
-const clickFind = () => userEvent.click(screen.getAllByRole("button", { name: "Encontrar conteúdo" })[0]);
+const clickFind = () => userEvent.click(screen.getAllByRole("button", { name: "Sugerir título" })[0]);
 
 describe("LumiereApp", () => {
   beforeEach(() => {
@@ -85,13 +86,17 @@ describe("LumiereApp", () => {
     expect(screen.queryByText("Erro ao procurar sugestão")).not.toBeInTheDocument();
   });
 
-  it("tells the user when nothing matches the filters", async () => {
+  it("tells the user when nothing matches the filters and offers reset when filters are active", async () => {
+    window.history.replaceState(null, "", "/?type=tv");
     getRandomSuggestionMock.mockResolvedValue(null);
 
     renderWithProviders(<LumiereApp />);
     await clickFind();
 
     expect(await screen.findByText("Nenhuma sugestão encontrada")).toBeInTheDocument();
+    const alert = screen.getByRole("alert");
+    await userEvent.click(within(alert).getByRole("button", { name: "Limpar filtros" }));
+    expect(screen.getByRole("button", { name: "Filmes" })).toHaveAttribute("aria-pressed", "true");
   });
 
   it("restores filters from the URL and remembers shown suggestions across reloads", async () => {
@@ -133,7 +138,7 @@ describe("LumiereApp", () => {
     await userEvent.click(screen.getByRole("button", { name: "Voltar" }));
 
     expect(screen.queryByRole("heading", { name: "Movie One" })).not.toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: /Pronto para descobrir/ })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /O que vale a pena ver hoje/ })).toBeInTheDocument();
   });
 
   it("saves a title to the watchlist and reopens it from the list", async () => {
@@ -143,7 +148,7 @@ describe("LumiereApp", () => {
     await clickFind();
     await screen.findByRole("heading", { name: "Movie One" });
 
-    await userEvent.click(screen.getByRole("button", { name: "Guardar na lista" }));
+    await userEvent.click(screen.getByRole("button", { name: "Guardar" }));
     await userEvent.click(screen.getByRole("button", { name: /A minha lista/ }));
 
     expect(await screen.findByRole("heading", { name: "A minha lista" })).toBeInTheDocument();
@@ -158,7 +163,7 @@ describe("LumiereApp", () => {
 
     await userEvent.click(screen.getByRole("button", { name: /^en$/i }));
 
-    expect(screen.getAllByRole("button", { name: "Find content" }).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole("button", { name: "Suggest a title" }).length).toBeGreaterThan(0);
     expect(document.documentElement.lang).toBe("en");
   });
 });

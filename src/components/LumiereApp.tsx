@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import {
   AlertCircle,
   ArrowLeft,
+  RotateCcw,
   SlidersHorizontal,
   Sparkles,
 } from "lucide-react";
@@ -17,6 +18,7 @@ import {
   saveFilters,
 } from "@/lib/persistence";
 import {
+  DEFAULT_FILTERS,
   getGenresForContentType,
   getItemById,
   isTmdbConfigured,
@@ -150,6 +152,16 @@ const LumiereApp = () => {
 
   const closeSheet = useCallback(() => setSheetOpen(false), []);
 
+  const activeFiltersCount =
+    (filters.contentType !== DEFAULT_FILTERS.contentType ? 1 : 0) +
+    (filters.minRating !== DEFAULT_FILTERS.minRating ? 1 : 0) +
+    (filters.yearFrom !== DEFAULT_FILTERS.yearFrom ||
+    filters.yearTo !== DEFAULT_FILTERS.yearTo
+      ? 1
+      : 0) +
+    (filters.language !== DEFAULT_FILTERS.language ? 1 : 0) +
+    filters.genres.length;
+
   const panelProps = {
     filters,
     onFiltersChange: setFilters,
@@ -185,6 +197,10 @@ const LumiereApp = () => {
             current === "watchlist" ? "discover" : "watchlist",
           )
         }
+        onGoHome={() => {
+          setView("discover");
+          if (content) goBack();
+        }}
       />
 
       <main className="flex-1 container mx-auto px-4 py-6 pb-28 lg:py-8 lg:pb-8">
@@ -197,14 +213,17 @@ const LumiereApp = () => {
 
         {view === "watchlist" ? (
           <Suspense fallback={null}>
-            <WatchlistView onOpen={openFromWatchlist} />
+            <WatchlistView
+              onOpen={openFromWatchlist}
+              onExplore={() => setView("discover")}
+            />
           </Suspense>
         ) : (
           <div className="grid gap-8 lg:grid-cols-[22rem_1fr]">
             {isDesktop && (
               <aside
                 aria-label={t("filters.title")}
-                className="sticky top-20 flex max-h-[calc(100vh-6.5rem)] flex-col self-start overflow-hidden rounded-2xl border border-border bg-card/85 shadow-card backdrop-blur-sm"
+                className="sticky top-20 flex max-h-[calc(100vh-6.5rem)] flex-col self-start overflow-hidden rounded-2xl border border-border/80 bg-card/90 shadow-card backdrop-blur-sm"
               >
                 <FilterPanel
                   {...panelProps}
@@ -239,8 +258,18 @@ const LumiereApp = () => {
                 <Alert>
                   <AlertCircle className="h-4 w-4" />
                   <AlertTitle>{t("error.noResultsTitle")}</AlertTitle>
-                  <AlertDescription>
-                    {t("error.noResultsBody")}
+                  <AlertDescription className="flex items-center justify-between gap-4 flex-wrap">
+                    <span>{t("error.noResultsBody")}</span>
+                    {activeFiltersCount > 0 && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setFilters(DEFAULT_FILTERS)}
+                      >
+                        <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                        {t("filters.reset")}
+                      </Button>
+                    )}
                   </AlertDescription>
                 </Alert>
               )}
@@ -254,13 +283,26 @@ const LumiereApp = () => {
                   className={`space-y-4 scroll-mt-20 transition-opacity ${isLoading ? "opacity-60" : ""}`}
                 >
                   <div className="flex items-center justify-between gap-4">
-                    <h2 className="text-xl font-semibold text-foreground">
-                      {t("app.suggestionTitle")}
-                    </h2>
                     <Button variant="ghost" size="sm" onClick={goBack}>
                       <ArrowLeft className="w-4 h-4" aria-hidden="true" />
                       {t("app.back")}
                     </Button>
+                    <div className="flex items-center gap-2">
+                      <span className="hidden xl:inline-flex items-center rounded border border-border px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+                        {t("app.shortcutHint")}
+                      </span>
+                      {isDesktop && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={fetchSuggestion}
+                          disabled={isLoading}
+                        >
+                          <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+                          {t("app.nextSuggestion")}
+                        </Button>
+                      )}
+                    </div>
                   </div>
                   <ContentCard
                     key={content.id}
@@ -285,15 +327,20 @@ const LumiereApp = () => {
 
       {/* Mobile action bar: filters sheet plus the primary action. */}
       {!isDesktop && view === "discover" && (
-        <div className="fixed inset-x-0 bottom-0 z-30 flex gap-3 border-t border-border bg-background/90 px-4 py-3 backdrop-blur">
+        <div className="fixed inset-x-0 bottom-0 z-30 flex gap-3 border-t border-border bg-background/95 px-4 py-3 backdrop-blur-md">
           <Button
             variant="outline"
             size="lg"
-            className="h-12"
+            className="h-12 gap-2"
             onClick={() => setSheetOpen(true)}
           >
             <SlidersHorizontal className="w-4 h-4" aria-hidden="true" />
             {t("filters.title")}
+            {activeFiltersCount > 0 && (
+              <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-semibold text-primary-foreground tabular-nums">
+                {activeFiltersCount}
+              </span>
+            )}
           </Button>
           <Button
             variant="spotlight"

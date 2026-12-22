@@ -27,23 +27,27 @@ const SimilarTitles = ({ contentType, id, onPick }: SimilarTitlesProps) => {
         {t("card.similar")}
       </h3>
       {/* Horizontal scroller: swipe gestures on the page must not fire inside it. */}
-      <ul data-no-swipe className="flex snap-x gap-3 overflow-x-auto pb-3">
+      <ul data-no-swipe className="flex snap-x gap-3.5 overflow-x-auto pb-3">
         {items.slice(0, 12).map((item) => (
           <li key={item.id} className="w-28 shrink-0 snap-start sm:w-32">
             <button
               type="button"
               onClick={() => onPick(item)}
               aria-label={item.title}
-              title={item.title}
-              className="group block w-full overflow-hidden rounded-lg bg-muted shadow-soft aspect-[2/3] active:scale-95 transition-smooth"
+              className="group block w-full text-left active:scale-[0.98] transition-quick"
             >
-              <img
-                src={`${POSTER_BASE}/w185${item.poster_path}`}
-                alt=""
-                loading="lazy"
-                decoding="async"
-                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-              />
+              <div className="overflow-hidden rounded-lg border border-border/60 bg-muted shadow-soft aspect-[2/3] transition-quick group-hover:border-foreground/30">
+                <img
+                  src={`${POSTER_BASE}/w185${item.poster_path}`}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-cover transition-opacity duration-200 group-hover:opacity-90"
+                />
+              </div>
+              <p className="mt-1.5 line-clamp-1 text-xs font-medium text-muted-foreground transition-quick group-hover:text-foreground">
+                {item.title}
+              </p>
             </button>
           </li>
         ))}

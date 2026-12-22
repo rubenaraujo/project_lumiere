@@ -22,7 +22,7 @@ const DiscoverHero = ({ contentType, onPick }: DiscoverHeroProps) => {
 
   const [visible, setVisible] = useState(PAGE_SIZE);
 
-  const { data, hasNextPage, isFetchingNextPage, fetchNextPage } =
+  const { data, isLoading, isError, refetch, hasNextPage, isFetchingNextPage, fetchNextPage } =
     useInfiniteQuery({
       queryKey: ["trending", locale, contentType],
       queryFn: ({ pageParam, signal }) =>
@@ -63,30 +63,53 @@ const DiscoverHero = ({ contentType, onPick }: DiscoverHeroProps) => {
         </p>
       </div>
 
-      {posters.length > 0 && (
-        <div className="space-y-3">
+      {isLoading ? (
+        <div className="space-y-3" aria-hidden="true">
+          <div className="h-6 w-44 rounded bg-muted animate-pulse" />
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-8">
+            {Array.from({ length: PAGE_SIZE }).map((_, i) => (
+              <div key={i} className="space-y-2">
+                <div className="aspect-[2/3] w-full rounded-lg bg-muted animate-pulse" />
+                <div className="h-3.5 w-3/4 rounded bg-muted animate-pulse" />
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : isError ? (
+        <div className="flex items-center justify-between gap-4 rounded-xl border border-border bg-card/60 px-4 py-3 text-sm text-muted-foreground">
+          <span>{t("app.trendingError")}</span>
+          <Button variant="outline" size="sm" onClick={() => refetch()}>
+            {t("filters.retry")}
+          </Button>
+        </div>
+      ) : posters.length > 0 && (
+        <div className="space-y-4">
           <h3 className="text-lg font-semibold text-foreground">
             {t("app.trending")}
           </h3>
-          <ul className="grid grid-cols-4 gap-3 sm:grid-cols-4 xl:grid-cols-8">
+          <ul className="grid grid-cols-2 gap-3.5 sm:grid-cols-4 xl:grid-cols-8">
             {posters.map((item) => (
               <li key={item.id}>
                 <button
                   type="button"
                   onClick={() => onPick(item)}
                   aria-label={item.title}
-                  title={item.title}
-                  className="group block w-full overflow-hidden rounded-lg bg-muted shadow-soft aspect-[2/3] active:scale-95 transition-smooth"
+                  className="group block w-full text-left active:scale-[0.98] transition-quick"
                 >
-                  <img
-                    src={`${POSTER_BASE}/w342${item.poster_path}`}
-                    srcSet={`${POSTER_BASE}/w185${item.poster_path} 185w, ${POSTER_BASE}/w342${item.poster_path} 342w`}
-                    sizes="(min-width: 1280px) 12vw, 25vw"
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-                  />
+                  <div className="overflow-hidden rounded-lg border border-border/60 bg-muted shadow-soft aspect-[2/3] transition-quick group-hover:border-foreground/30">
+                    <img
+                      src={`${POSTER_BASE}/w342${item.poster_path}`}
+                      srcSet={`${POSTER_BASE}/w185${item.poster_path} 185w, ${POSTER_BASE}/w342${item.poster_path} 342w`}
+                      sizes="(min-width: 1280px) 12vw, (min-width: 640px) 25vw, 50vw"
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full object-cover transition-opacity duration-200 group-hover:opacity-90"
+                    />
+                  </div>
+                  <p className="mt-1.5 line-clamp-1 text-xs font-medium text-muted-foreground transition-quick group-hover:text-foreground">
+                    {item.title}
+                  </p>
                 </button>
               </li>
             ))}

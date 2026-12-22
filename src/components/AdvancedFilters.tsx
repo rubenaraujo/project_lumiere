@@ -53,22 +53,14 @@ const AdvancedFilters = ({
     });
   }, [locale]);
 
-  const scale = (labels: (string | number)[]) => (
-    <div className="flex justify-between text-xs text-muted-foreground" aria-hidden="true">
-      {labels.map((label) => (
-        <span key={label}>{label}</span>
-      ))}
-    </div>
-  );
-
   return (
-    <div className="space-y-7">
-      <div className="space-y-3">
+    <div className="space-y-6">
+      <div className="space-y-2.5">
         <div className="flex justify-between items-baseline">
-          <Label id="min-rating-label" className="text-sm font-medium">
+          <Label id="min-rating-label" className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
             {t("filters.minRating")}
           </Label>
-          <span className="font-display text-xl font-semibold text-primary tabular-nums">
+          <span className="font-display text-lg font-semibold text-primary tabular-nums">
             {minRating.toFixed(1)}
             <span className="text-xs text-muted-foreground font-sans"> /10</span>
           </span>
@@ -81,19 +73,20 @@ const AdvancedFilters = ({
           min={0}
           step={0.5}
         />
-        {scale([0, 5, 10])}
       </div>
 
-      <div className="space-y-3">
-        <Label id="year-label" className="text-sm font-medium">
-          {t("filters.year")}
-        </Label>
-        <div className="flex justify-between items-baseline font-display text-xl font-semibold text-primary tabular-nums">
-          <span>{yearFrom || MIN_YEAR}</span>
-          <span className="text-muted-foreground text-base" aria-hidden="true">
-            –
-          </span>
-          <span>{yearTo || currentYear}</span>
+      <div className="space-y-2.5">
+        <div className="flex justify-between items-baseline">
+          <Label id="year-label" className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            {t("filters.year")}
+          </Label>
+          <div className="flex items-baseline gap-1 font-display text-lg font-semibold text-primary tabular-nums">
+            <span>{yearFrom || MIN_YEAR}</span>
+            <span className="text-muted-foreground text-sm" aria-hidden="true">
+              –
+            </span>
+            <span>{yearTo || currentYear}</span>
+          </div>
         </div>
         <Slider
           aria-labelledby="year-label"
@@ -103,11 +96,12 @@ const AdvancedFilters = ({
           min={MIN_YEAR}
           step={1}
         />
-        {scale([MIN_YEAR, 2010, 2020, currentYear])}
       </div>
 
-      <div className="space-y-3">
-        <Label className="text-sm font-medium">{t("filters.genres")}</Label>
+      <div className="space-y-2.5">
+        <Label className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+          {t("filters.genres")}
+        </Label>
         {genresError ? (
           <div className="flex items-center justify-between gap-2 text-sm text-destructive" role="alert">
             <span>{t("filters.genresError")}</span>
@@ -118,7 +112,7 @@ const AdvancedFilters = ({
             )}
           </div>
         ) : availableGenres.length > 0 ? (
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-1.5">
             {availableGenres.map((genre) => {
               const selected = selectedGenres.includes(genre.id);
               return (
@@ -127,10 +121,10 @@ const AdvancedFilters = ({
                   type="button"
                   aria-pressed={selected}
                   onClick={() => onGenreChange(genre.id, !selected)}
-                  className={`min-h-11 rounded-full border px-4 text-sm transition-smooth active:scale-95 ${
+                  className={`min-h-10 rounded-full border px-3.5 text-sm transition-quick active:scale-95 ${
                     selected
                       ? "bg-primary text-primary-foreground border-primary font-medium"
-                      : "border-border text-foreground hover:border-primary/60 hover:bg-muted"
+                      : "border-border bg-secondary/30 text-foreground/90 hover:border-foreground/25 hover:bg-secondary"
                   }`}
                 >
                   {genre.name}
@@ -144,7 +138,7 @@ const AdvancedFilters = ({
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="language" className="text-sm font-medium">
+        <Label htmlFor="language" className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
           {t("filters.language")}
         </Label>
         <Select value={language} onValueChange={onLanguageChange}>
