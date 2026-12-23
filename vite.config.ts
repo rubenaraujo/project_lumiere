@@ -6,7 +6,7 @@ import { VitePWA } from "vite-plugin-pwa";
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  base: "/project_lumiere/",
+  base: "/lumiere/",
   server: {
     host: "::",
     port: 8080,
@@ -31,8 +31,8 @@ export default defineConfig({
         name: "Lumiere",
         short_name: "Lumiere",
         description: "Discover quality movies, series and miniseries",
-        start_url: "/project_lumiere/",
-        scope: "/project_lumiere/",
+        start_url: "/lumiere/",
+        scope: "/lumiere/",
         display: "standalone",
         background_color: "#14161c",
         theme_color: "#14161c",
@@ -47,7 +47,7 @@ export default defineConfig({
         // Only the Latin font subsets are precached; others load on demand.
         globIgnores: ["**/inter-{cyrillic,cyrillic-ext,greek,greek-ext,vietnamese}-*.woff2"],
         // Without this the SPA fallback would swallow 404.html (GitHub Pages redirect).
-        navigateFallbackDenylist: [/^\/project_lumiere\/404\.html$/],
+        navigateFallbackDenylist: [/^\/lumiere\/404\.html$/],
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/image\.tmdb\.org\//,
